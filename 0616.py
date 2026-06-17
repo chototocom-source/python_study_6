@@ -10,12 +10,11 @@ import pandas as pd
 
 file_path = './원본/한국언론진흥재단_뉴스빅데이터_메타데이터_노인_20011231.csv'  # 파일명을 여기에 적어주세요.
 
-# CSV 파일을 읽어서 데이터프레임으로 변환
-df = pd.read_csv(file_path, encoding='cp949')
+# 한글 CSV 파일을 인코딩하여 데이터프레임으로 변환
+df = pd.read_csv(file_path, encoding = 'cp949')
 
 # 상위 5개 데이터 확인
-print(df.head())
-
+# print(df.head())
 df.info()
 
 # 🛠️ 지역별 기사 개수 추출 및 시각화 코드
@@ -26,14 +25,14 @@ import matplotlib.pyplot as plt
 # 1. 한글 폰트 설정 (그래프에서 한글 깨짐 방지)
 plt.rcParams["font.family"] = "Malgun Gothic"  # 윈도우 기본 맑은 고딕
 plt.rcParams["axes.unicode_minus"] = False  # 마이너스 부호 깨짐 방지
-# 그래프에 마이너스 기호( - )가 네모 상자(□)나 깨진 글자로 나오는 현상을 막아주는 설정
+# 그래프에 마이너스 기호( - )가 네모 상자(□)나 깨진 글자로 나오는 현상을 막아주는 설정  -> pandas, matplotlib 사용시, 2개를 세트로 같이 적어줘야함! 중요!
 
 
 
 
 # 3. '통합 분류1'에서 지역 정보 분리 및 필터링
 # 결측치(빈 칸) 제거 후, 하이픈(-)을 기준으로 대분류와 소분류를 분리합니다.
-df = df.dropna(subset=["통합 분류1"]) 
+df = df.dropna(subset=["통합 분류1"])   # drop'na' = drop'null'과 같은 의미 -> 통합 분류1에서 열에서 빈칸이 있을 경우, 행 제거해줌
 # 가변인자 지우면 첫번째 인자로 오해, subset(부분집합의 뜻)은 특정 열을 기준으로 결측치를 제거하는 옵션입니다.
 # 통합분류에 결측치가 있는 경우 해당 행 전체를 제거하겠다는 의미입니다.
 
@@ -80,9 +79,41 @@ plt.grid(axis="y", linestyle="--", alpha=0.7)  # y축 기준 점선 배경
 for i, v in enumerate(region_counts):
     plt.text(i, v + 0.1, str(v), ha="center", va="bottom", fontsize=10)
 
-#plt.tight_layout()  # 여백 조정
-plt.show()
+# plt.tight_layout()  # 여백 조정
+# plt.show()
 
 
+# Ex.
+# 중복되는 데이터 제거
+print('중복데이터제거', df['언론사'].unique())
+print(f"총 언론사 개수는 {len(df['언론사'].unique())} 입니다.")
 
+# df의 컬럼개수와 컬럼명만 출력
+print(df.shape[1])
+print(len(df.columns))
 
+# 결측치가 있는 칼럼만 필터링
+na_columns = df.columns[df.isna().any()]
+print(f"결측치가 있는 칼럼은? {na_columns}")
+
+# '통합분류1' 컬럼에서 '지역'이 포함된 행의 총 개수
+keyword = '지역'
+count = df['통합 분류1'].str.contains(keyword, na = False).sum()
+percentage = (count / len(df)) * 100
+
+print(f"통합 분류 1 칼럼에는 {keyword} 키워드가 약 {percentage:.2f}% 포함되어 있습니다.")
+
+# Ex. 시각화해보기
+# 언론사와 통합 분류 1만 있는 새로운 데이터 프레임 생성
+new_df = df[['언론사', '통합 분류1']]
+
+# '통합 분류 1'에 '건강'이 포함된 데이터만 필터링
+is_health = new_df['통합 분류1'].str.contains('건강', na = False)
+# 건강관련 기사를 쓴 언론사만 출력
+print(new_df.loc[is_health, '언론사'])
+
+# 건강관련 기사를 쓴 언론사별 기사 개수 (많이 쓴 순으로 자동 정렬)
+health_rank = new_df.loc[is_health, '언론사'].value_counts()
+
+print('--- 노인 건강 관련 기사 작성 언론사 순위 ---')
+print(health_rank)
