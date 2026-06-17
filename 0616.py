@@ -117,3 +117,17 @@ health_rank = new_df.loc[is_health, '언론사'].value_counts()
 
 print('--- 노인 건강 관련 기사 작성 언론사 순위 ---')
 print(health_rank)
+
+top_health_rank = health_rank.head(10)
+
+plt.figure(figsize = (10, 6))
+plt.bar(top_health_rank.index, top_health_rank.values, color = 'skyblue', edgecolor = 'black')
+
+plt.title('노인 건강 관련 기사 작성 언론사 TOP 10', fontsize=16, fontweight='bold', pad=15)
+plt.xlabel('언론사', fontsize=12, labelpad=10)
+plt.ylabel('기사 수 (개)', fontsize=12, labelpad=10)
+plt.xticks(rotation=45, ha='right') # 언론사 이름이 겹치지 않도록 45도 회전
+plt.grid(axis='y', linestyle='--', alpha=0.7) # y축 기준 점선 배경 추가
+
+plt.tight_layout() # 글자나 레이아웃이 잘리지 않도록 자동 조정
+plt.show()
